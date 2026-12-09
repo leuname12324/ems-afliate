@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="referrer" content="no-referrer">
+<title>Lojinha · EMS Afliate</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<main class="wrap">
+  <div class="shop-head">
+    <div class="av" id="av" aria-hidden="true">🛍️</div>
+    <h1 id="title">Lojinha</h1>
+    <p class="muted" id="sub">Carregando…</p>
+  </div>
+  <div class="shop-grid" id="grid"></div>
+  <div class="empty" id="empty" hidden></div>
+  <footer class="note">
+    Esta página contém links de afiliado: se você comprar por eles, o dono da lojinha pode receber uma comissão, sem custo extra para você.<br>
+    Feita com <a href="index.html">EMS Afliate</a> · Não somos afiliados à Shopee, ao Mercado Livre ou ao Google.
+  </footer>
+</main>
+<script src="ems.js"></script>
+<script>
+(function () {
+  'use strict';
+  var m = location.hash.match(/[#&]d=([^&]+)/);
+  var shop = m ? EMS.decodeShop(m[1]) : null;
+  var grid = document.getElementById('grid'), empty = document.getElementById('empty');
+  if (!shop) {
+    document.getElementById('title').textContent = 'Lojinha não encontrada';
+    document.getElementById('sub').textContent = '';
+    empty.hidden = false;
+    empty.textContent = 'Este link está incompleto. Peça para o dono da lojinha copiar o link de novo.';
+    return;
+  }
+  document.title = shop.name + ' · Lojinha';
+  document.getElementById('title').textContent = shop.name;
+  document.getElementById('av').textContent = (shop.name.trim().charAt(0) || '🛍️').toUpperCase();
+  document.getElementById('sub').textContent = shop.products.length ? 'Achadinhos que já postei em vídeo. Toque para ver o produto.' : '';
+  if (!shop.products.length) { empty.hidden = false; empty.textContent = 'Ainda não há produtos por aqui. Volte em breve!'; return; }
+  shop.products.forEach(function (p) {
+    var card = document.createElement('div'); card.className = 'pcard';
+    var ph = document.createElement('div'); ph.className = 'ph';
+    if (p.image) {
+      var img = document.createElement('img'); img.src = p.image; img.alt = p.title; img.loading = 'lazy'; img.referrerPolicy = 'no-referrer';
+      img.onerror = function () { ph.textContent = p.emoji; };
+      ph.appendChild(img);
+    } else ph.textContent = p.emoji;
+    var bd = document.createElement('div'); bd.className = 'bd';
+    var h = document.createElement('h4'); h.textContent = p.title;
+    bd.appendChild(h);
+    if (p.url) {
+      var a = document.createElement('a'); a.className = 'btn'; a.href = p.url; a.target = '_blank'; a.rel = 'noopener noreferrer sponsored nofollow';
+      a.textContent = 'Ver na ' + EMS.MARKETPLACES[p.marketplace].label;
+      if (p.marketplace === 'outro') a.textContent = 'Ver produto';
+      bd.appendChild(a);
+    }
+    card.appendChild(ph); card.appendChild(bd); grid.appendChild(card);
+  });
+})();
+</script>
+</body>
+</html>

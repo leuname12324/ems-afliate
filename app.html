@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ferramenta · EMS Afliate</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<!-- ENTRAR -->
+<section id="login" class="wrap login" hidden>
+  <a href="index.html" class="logo">EMS <span>Afliate</span></a>
+  <div class="card">
+    <h1>Entrar grátis</h1>
+    <p style="margin-top:6px">Digite seu e-mail para abrir a ferramenta. Sem senha e sem pagamento.</p>
+    <form id="loginForm" novalidate>
+      <label class="lbl" for="lEmail">Seu e-mail</label>
+      <input type="email" id="lEmail" autocomplete="email" inputmode="email" placeholder="voce@email.com" required>
+      <label class="lbl" for="lName">Seu nome (aparece na sua lojinha)</label>
+      <input type="text" id="lName" autocomplete="given-name" maxlength="60" placeholder="Ex.: Maria">
+      <div class="msg err" id="lMsg" hidden></div>
+      <button class="btn btn-big" type="submit">Entrar →</button>
+    </form>
+    <p class="muted" style="margin-top:14px">Seus produtos ficam salvos neste aparelho, ligados ao seu e-mail. Para usar em outro aparelho, use “Exportar backup” dentro da ferramenta.</p>
+  </div>
+</section>
+
+<!-- FERRAMENTA -->
+<div id="app" hidden>
+  <header class="topbar"><div class="wrap">
+    <a href="index.html" class="logo">EMS <span>Afliate</span></a>
+    <div class="who"><a href="guias.html">Guias</a><span id="hello"></span><button class="btn btn-ghost btn-sm" id="logout" type="button">Sair</button></div>
+  </div></header>
+
+  <main class="wrap">
+    <div class="msg err" id="storageWarn" hidden style="margin-top:16px">Seu navegador está bloqueando o armazenamento (aba anônima?). Seus produtos somem ao fechar esta página. Use “Exportar backup” antes de sair.</div>
+
+    <section class="card" aria-labelledby="goalT">
+      <h2 id="goalT">Meta de hoje: <span id="goalTxt"></span></h2>
+      <div class="goalbar" id="goalBar"><i id="goalFill" style="width:0"></i></div>
+      <p class="muted" id="goalHint"></p>
+    </section>
+
+    <section class="card" aria-labelledby="s1">
+      <h2 id="s1"><span class="num">1</span> Cole seu link de afiliado</h2>
+      <p class="muted">Shopee ou Mercado Livre. Se o link não revelar o nome do produto, é só digitar abaixo.</p>
+      <div class="row" style="margin-top:10px">
+        <input type="text" id="link" inputmode="url" autocomplete="off" placeholder="Cole aqui o link do produto" aria-label="Link de afiliado">
+        <button class="btn" id="btnLink" type="button">Buscar produto</button>
+      </div>
+      <div class="msg" id="linkMsg" hidden></div>
+
+      <label class="lbl" for="name">Nome do produto</label>
+      <input type="text" id="name" maxlength="120" placeholder="Ex.: Mola mágica arco-íris">
+
+      <label class="lbl">Foto do produto <span class="muted" style="font-weight:400">(a IA usa a foto para criar o vídeo)</span></label>
+      <div class="photo">
+        <div class="thumb" id="thumb">📦</div>
+        <div>
+          <input type="file" id="photo" accept="image/*" hidden>
+          <div class="row">
+            <button class="btn btn-ghost btn-sm" id="btnPhoto" type="button">Enviar foto ou print</button>
+            <a class="btn btn-ghost btn-sm" id="savePhoto" hidden target="_blank" rel="noopener">Salvar foto</a>
+          </div>
+          <p class="muted" style="margin-top:6px">Dica: tire um print do anúncio ou salve a foto do produto.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="s2">
+      <h2 id="s2"><span class="num">2</span> Escolha o estilo</h2>
+      <div class="styles" id="styles"></div>
+      <label class="lbl" for="voice">Voz da fala</label>
+      <select id="voice"><option value="feminina">Feminina</option><option value="masculina">Masculina</option></select>
+      <div class="msg err" id="genMsg" hidden></div>
+      <button class="btn btn-big" id="btnGen" type="button">Gerar super prompt ✨</button>
+    </section>
+
+    <section class="card" id="result" hidden aria-labelledby="s3">
+      <h2 id="s3"><span class="num">3</span> Seu super prompt está pronto</h2>
+      <div class="actions" style="margin-top:6px">
+        <button class="btn" id="cpPrompt" type="button">Copiar super prompt</button>
+        <a class="btn btn-ghost" id="flow" target="_blank" rel="noopener noreferrer">Abrir Google Flow ↗</a>
+        <button class="btn btn-ghost" id="again" type="button">Gerar outra versão</button>
+        <button class="btn btn-ghost" id="newProd" type="button">＋ Criar outro produto</button>
+      </div>
+      <div class="howto"><b>Como usar</b>
+        <ol>
+          <li>Toque em <b>Copiar super prompt</b>.</li>
+          <li>Abra o Google Flow, cole o texto e anexe a foto do produto.</li>
+          <li>Gere o vídeo, junte as cenas e use a frase e a legenda abaixo.</li>
+          <li>Volte aqui e marque os passos na lista de produtos.</li>
+        </ol>
+      </div>
+      <div id="scenes"></div>
+      <h3 style="margin-top:18px">Frase na tela</h3>
+      <pre class="block" id="hook"></pre>
+      <div class="actions" style="margin-top:8px"><button class="btn btn-ghost btn-sm" id="cpHook" type="button">Copiar frase</button></div>
+      <h3 style="margin-top:18px">Legenda pronta</h3>
+      <pre class="block" id="caption"></pre>
+      <div class="actions" style="margin-top:8px">
+        <button class="btn btn-ghost btn-sm" id="cpCaption" type="button">Copiar legenda</button>
+        <button class="btn btn-ghost btn-sm" id="cpAll" type="button">Copiar tudo</button>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="s4">
+      <h2 id="s4">Seus produtos</h2>
+      <div class="tabs" role="group" aria-label="Filtro">
+        <button class="tab" type="button" data-f="todo" aria-pressed="true">A postar</button>
+        <button class="tab" type="button" data-f="feito" aria-pressed="false">Postados</button>
+        <button class="tab" type="button" data-f="all" aria-pressed="false">Todos</button>
+      </div>
+      <div id="list"></div>
+    </section>
+
+    <section class="card" aria-labelledby="s5">
+      <h2 id="s5">Sua lojinha</h2>
+      <p class="muted">Uma página só sua com os produtos marcados. Coloque o link na bio do TikTok e do Instagram.</p>
+      <label class="lbl" for="shopName">Nome da sua lojinha</label>
+      <input type="text" id="shopName" maxlength="60" placeholder="Ex.: Achadinhos da Maria">
+      <div class="copybox"><code id="shopUrl"></code></div>
+      <div class="actions">
+        <button class="btn" id="cpShop" type="button">Copiar link da lojinha</button>
+        <a class="btn btn-ghost" id="openShop" target="_blank" rel="noopener">Abrir lojinha ↗</a>
+      </div>
+      <p class="muted" style="margin-top:10px">Quando você adicionar ou tirar produtos, copie o link de novo e atualize a bio. Fotos enviadas do seu aparelho não aparecem na lojinha; só as que vêm do link do produto.</p>
+    </section>
+
+    <section class="card" aria-labelledby="s6">
+      <h2 id="s6">Backup</h2>
+      <p class="muted">Seus dados ficam só neste aparelho. Exporte para guardar ou levar para outro.</p>
+      <div class="actions">
+        <button class="btn btn-ghost btn-sm" id="export" type="button">Exportar backup</button>
+        <button class="btn btn-ghost btn-sm" id="importBtn" type="button">Importar backup</button>
+        <input type="file" id="importFile" accept="application/json,.json" hidden>
+      </div>
+    </section>
+
+    <footer class="note">Gratuito por enquanto · Não somos afiliados ao Google, à Shopee ou ao Mercado Livre · Os resultados podem variar.</footer>
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="ems.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (s) { return document.querySelector(s); };
+  function h(tag, attrs, kids) {
+    var e = document.createElement(tag);
+    for (var k in (attrs || {})) {
+      var v = attrs[k]; if (v == null || v === false) continue;
+      if (k === 'text') e.textContent = v;
+      else if (k.slice(0, 2) === 'on') e.addEventListener(k.slice(2), v);
+      else e.setAttribute(k, v === true ? '' : v);
+    }
+    (kids || []).forEach(function (c) { if (c != null && c !== false) e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
+    return e;
+  }
+  function show(el, on) { el.hidden = !on; }
+  function note(el, text, kind) { el.textContent = text; el.className = 'msg' + (kind ? ' ' + kind : ''); show(el, !!text); }
+
+  var email = null, state = null, filter = 'todo', toastT;
+  var draft = blank();
+  function blank() { return { id: null, url: '', marketplace: 'outro', image: '', variant: 0 }; }
+
+  function toast(t) {
+    var el = $('#toast'); el.textContent = t; el.classList.add('on');
+    clearTimeout(toastT); toastT = setTimeout(function () { el.classList.remove('on'); }, 2200);
+  }
+  function copy(text, what) {
+    function done() { toast((what || 'Texto') + ' copiado ✓'); }
+    function fallback() {
+      var ta = h('textarea', { style: 'position:fixed;opacity:0;top:0' }); ta.value = text; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy') ? done() : toast('Não consegui copiar. Selecione o texto e copie.'); } catch (e) { toast('Não consegui copiar. Selecione o texto e copie.'); }
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
+  }
+  function persist() {
+    var r = EMS.saveState(email, state);
+    if (!r.ok) toast('Sem espaço para salvar. Exporte um backup e remova produtos antigos.');
+  }
+  function find(id) { for (var i = 0; i < state.products.length; i++) if (state.products[i].id === id) return state.products[i]; return null; }
+
+  /* ---------- entrar / sair ---------- */
+  function enter(st, mail) {
+    state = st; email = mail;
+    show($('#login'), false); show($('#app'), true);
+    $('#hello').textContent = state.profile.name ? 'Olá, ' + state.profile.name : mail;
+    $('#shopName').value = state.profile.name || '';
+    show($('#storageWarn'), !EMS.storageIsPersistent());
+    resetForm(); renderAll();
+  }
+  $('#loginForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    try { var mail = $('#lEmail').value.trim().toLowerCase(); enter(EMS.login(mail, $('#lName').value), mail); }
+    catch (err) { note($('#lMsg'), err.message, 'err'); }
+  });
+  $('#logout').addEventListener('click', function () { EMS.logout(); location.reload(); });
+
+  /* ---------- estilos ---------- */
+  Object.keys(EMS.STYLES).forEach(function (id, i) {
+    var S = EMS.STYLES[id];
+    $('#styles').appendChild(h('label', { class: 'style-opt' }, [
+      h('input', { type: 'radio', name: 'style', value: id, checked: i === 0 }),
+      h('span', { class: 'box' }, [h('b', { text: S.emoji + ' ' + S.label }), h('span', { text: S.desc })])
+    ]));
+  });
+  function getStyle() { return document.querySelector('input[name=style]:checked').value; }
+  function setStyle(id) { var r = document.querySelector('input[name=style][value=' + id + ']'); if (r) r.checked = true; }
+
+  /* ---------- passo 1: link, nome e foto ---------- */
+  function setImage(src) {
+    draft.image = src || '';
+    var t = $('#thumb'); t.textContent = '';
+    if (draft.image) {
+      t.appendChild(h('img', { src: draft.image, alt: 'Foto do produto', referrerpolicy: 'no-referrer' }));
+      var a = $('#savePhoto'); a.href = draft.image; a.hidden = false;
+      if (draft.image.indexOf('data:') === 0) a.setAttribute('download', 'produto.jpg'); else a.removeAttribute('download');
+    } else { t.textContent = '📦'; $('#savePhoto').hidden = true; }
+  }
+  function resetForm() {
+    draft = blank();
+    $('#link').value = ''; $('#name').value = ''; $('#voice').value = 'feminina'; setStyle('review'); setImage('');
+    note($('#linkMsg'), ''); note($('#genMsg'), ''); show($('#result'), false);
+  }
+  $('#btnLink').addEventListener('click', function () {
+    var info = EMS.parseLink($('#link').value);
+    if (!info) { note($('#linkMsg'), 'Isso não parece um link. Cole o link completo ou digite o nome do produto abaixo.', 'err'); return; }
+    if (draft.id && info.url !== draft.url) { resetForm(); $('#link').value = info.url; }
+    draft.url = info.url; draft.marketplace = info.marketplace;
+    var label = EMS.MARKETPLACES[info.marketplace].label;
+    if (info.name) $('#name').value = info.name;
+    if (info.itemId) {
+      var b = $('#btnLink'); b.disabled = true; b.textContent = 'Buscando…';
+      EMS.lookupMercadoLivre(info.itemId).then(function (res) {
+        b.disabled = false; b.textContent = 'Buscar produto';
+        if (res) {
+          $('#name').value = res.name; if (res.image) setImage(res.image);
+          note($('#linkMsg'), '✓ ' + res.name + ' encontrado no ' + label, 'ok');
+        } else note($('#linkMsg'), info.name ? '✓ Link do ' + label + ' reconhecido. Confira o nome e envie a foto do produto.' : 'Não consegui ler esse link. Digite o nome do produto e envie a foto.', info.name ? 'ok' : '');
+      });
+      return;
+    }
+    if (info.name) note($('#linkMsg'), '✓ Link da ' + label + ' reconhecido: ' + info.name + '. Confira o nome e envie a foto.', 'ok');
+    else {
+      note($('#linkMsg'), (info.marketplace === 'outro' ? 'Link guardado.' : '✓ Link do ' + label + ' guardado.') + ' Esse link não mostra o nome do produto: digite o nome abaixo e envie a foto.');
+      $('#name').focus();
+    }
+  });
+  $('#link').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); $('#btnLink').click(); } });
+  $('#btnPhoto').addEventListener('click', function () { $('#photo').click(); });
+  $('#photo').addEventListener('change', function () {
+    var f = this.files && this.files[0]; this.value = '';
+    if (!f) return;
+    var fr = new FileReader();
+    fr.onerror = function () { toast('Não consegui ler essa imagem.'); };
+    fr.onload = function () {
+      var img = new Image();
+      img.onerror = function () { toast('Esse arquivo não é uma imagem válida.'); };
+      img.onload = function () {
+        var sc = Math.min(1, 640 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(img.width * sc)); c.height = Math.max(1, Math.round(img.height * sc));
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        setImage(c.toDataURL('image/jpeg', 0.82)); toast('Foto adicionada ✓');
+      };
+      img.src = fr.result;
+    };
+    fr.readAsDataURL(f);
+  });
+
+  /* ---------- passo 2/3: gerar e mostrar o super prompt ---------- */
+  var last = null;
+  function generate(bump) {
+    var name = $('#name').value.trim();
+    if (!name) { note($('#genMsg'), 'Digite o nome do produto (ou cole um link que revele o nome).', 'err'); $('#name').focus(); return; }
+    note($('#genMsg'), '');
+    if (bump) draft.variant++;
+    var style = getStyle(), voice = $('#voice').value;
+    last = EMS.buildPrompt({ name: name, style: style, voice: voice, marketplace: draft.marketplace, variant: draft.variant });
+    var p = draft.id && find(draft.id);
+    if (p) { p.name = name; p.style = style; p.voice = voice; p.variant = draft.variant; p.marketplace = draft.marketplace; if (draft.url) p.url = draft.url; if (draft.image) p.image = draft.image; }
+    else p = EMS.addOrUpdateProduct(state, { url: draft.url, name: name, image: draft.image, marketplace: draft.marketplace, style: style, voice: voice, variant: draft.variant });
+    draft.id = p.id;
+    persist(); renderResult(); renderAll();
+    $('#result').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  function renderResult() {
+    $('#flow').href = EMS.FLOW_URL;
+    var box = $('#scenes'); box.textContent = '';
+    last.scenes.forEach(function (s) { box.appendChild(h('div', { class: 'scene' }, [h('b', { text: 'Cena ' + s.n + ' · ' + s.titulo }), h('p', { text: s.texto })])); });
+    box.insertBefore(h('div', { class: 'scene' }, [h('b', { text: 'Regras gerais' }), h('p', { text: last.formato })]), box.firstChild);
+    $('#hook').textContent = last.hookTela; $('#caption').textContent = last.caption;
+    show($('#result'), true);
+  }
+  $('#btnGen').addEventListener('click', function () { generate(false); });
+  $('#again').addEventListener('click', function () { generate(true); toast('Nova versão gerada ✓'); });
+  $('#newProd').addEventListener('click', function () { resetForm(); window.scrollTo({ top: 0, behavior: 'smooth' }); $('#link').focus(); });
+  $('#cpPrompt').addEventListener('click', function () { if (last) copy(last.prompt, 'Super prompt'); });
+  $('#cpHook').addEventListener('click', function () { if (last) copy(last.hookTela, 'Frase'); });
+  $('#cpCaption').addEventListener('click', function () { if (last) copy(last.caption, 'Legenda'); });
+  $('#cpAll').addEventListener('click', function () { if (last) copy(last.fullText, 'Tudo'); });
+
+  /* ---------- meta, lista e lojinha ---------- */
+  function renderGoal() {
+    var g = EMS.goalStatus(state);
+    $('#goalTxt').textContent = g.done + ' de ' + g.goal + ' posts';
+    $('#goalFill').style.width = Math.min(100, Math.round(g.done / g.goal * 100)) + '%';
+    $('#goalBar').className = 'goalbar' + (g.reached ? ' done' : '');
+    $('#goalHint').textContent = g.reached ? 'Meta batida! 🎉 Quem posta todo dia vende mais.' : (g.remaining === g.goal ? 'Comece pelo primeiro vídeo do dia.' : 'Faltam ' + g.remaining + (g.remaining === 1 ? ' post' : ' posts') + ' para bater a meta.');
+  }
+  function renderList() {
+    var list = $('#list'); list.textContent = '';
+    document.querySelectorAll('.tab').forEach(function (t) { t.setAttribute('aria-pressed', String(t.getAttribute('data-f') === filter)); });
+    var items = state.products.filter(function (p) { return filter === 'all' || (filter === 'feito') === !!p.steps.postar; });
+    if (!items.length) {
+      list.appendChild(h('div', { class: 'empty', text: state.products.length ? 'Nada por aqui neste filtro.' : 'Nenhum produto ainda. Cole seu primeiro link acima. 👆' }));
+      return;
+    }
+    items.forEach(function (p) {
+      var thumb = h('div', { class: 'thumb' }, [p.image ? h('img', { src: p.image, alt: '', referrerpolicy: 'no-referrer' }) : EMS.detectCategory(p.name).emoji]);
+      var checks = h('div', { class: 'checks' }, EMS.STEPS.map(function (s) {
+        return h('label', {}, [h('input', { type: 'checkbox', checked: !!p.steps[s.key], onchange: function () { EMS.setStep(p, s.key, this.checked); persist(); renderGoal(); renderList(); } }), s.label]);
+      }));
+      list.appendChild(h('div', { class: 'prod' }, [thumb, h('div', { class: 'info' }, [
+        h('h4', { text: p.name }),
+        h('div', {}, [h('span', { class: 'pill', text: EMS.MARKETPLACES[p.marketplace].label }), h('span', { class: 'pill', text: EMS.STYLES[p.style].label }),
+          h('span', { class: 'pill' + (p.steps.postar ? ' ok' : ''), text: p.steps.postar ? 'Postado' : EMS.stepsDone(p) + '/3 passos' })]),
+        checks,
+        h('div', { class: 'actions', style: 'margin-top:4px' }, [
+          h('button', { class: 'btn btn-ghost btn-sm', type: 'button', text: 'Abrir prompt', onclick: function () { openProduct(p); } }),
+          h('label', { class: 'checks', style: 'margin:0' }, [h('input', { type: 'checkbox', checked: p.showInShop, onchange: function () { p.showInShop = this.checked; persist(); renderShop(); } }), 'Na lojinha']),
+          h('button', { class: 'btn btn-danger btn-sm', type: 'button', text: 'Remover', onclick: function () { if (confirm('Remover “' + p.name + '”?')) { state.products = state.products.filter(function (x) { return x !== p; }); if (draft.id === p.id) draft.id = null; persist(); renderAll(); } } })
+        ])
+      ])]));
+    });
+  }
+  function openProduct(p) {
+    draft = { id: p.id, url: p.url, marketplace: p.marketplace, image: '', variant: p.variant };
+    $('#link').value = p.url; $('#name').value = p.name; $('#voice').value = p.voice; setStyle(p.style); setImage(p.image);
+    note($('#linkMsg'), ''); generate(false);
+  }
+  function shopLink() { return EMS.shopUrl(new URL('loja.html', location.href).href, state); }
+  function renderShop() {
+    var u = shopLink();
+    $('#shopUrl').textContent = u.length > 140 ? u.slice(0, 110) + '…' : u;
+    $('#openShop').href = u;
+  }
+  $('#shopName').addEventListener('input', function () {
+    state.profile.name = this.value.trim(); state.profile.slug = EMS.slugify(this.value);
+    $('#hello').textContent = state.profile.name ? 'Olá, ' + state.profile.name : email; persist(); renderShop();
+  });
+  $('#cpShop').addEventListener('click', function () { copy(shopLink(), 'Link da lojinha'); });
+  document.querySelectorAll('.tab').forEach(function (t) { t.addEventListener('click', function () { filter = t.getAttribute('data-f'); renderList(); }); });
+  function renderAll() { renderGoal(); renderList(); renderShop(); }
+
+  /* ---------- backup ---------- */
+  $('#export').addEventListener('click', function () {
+    var blob = new Blob([JSON.stringify(state, null, 1)], { type: 'application/json' });
+    var a = h('a', { href: URL.createObjectURL(blob), download: 'ems-afliate-backup.json' }); document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); document.body.removeChild(a); }, 500);
+  });
+  $('#importBtn').addEventListener('click', function () { $('#importFile').click(); });
+  $('#importFile').addEventListener('change', function () {
+    var f = this.files && this.files[0]; this.value = ''; if (!f) return;
+    f.text().then(function (txt) {
+      var st = EMS.sanitizeState(JSON.parse(txt), email);
+      if (!st) throw new Error('inválido');
+      if (!confirm('Importar ' + st.products.length + ' produtos? Isso substitui o que está salvo agora.')) return;
+      state = st; persist(); $('#shopName').value = state.profile.name || ''; resetForm(); renderAll(); toast('Backup importado ✓');
+    }).catch(function () { toast('Esse arquivo não é um backup válido.'); });
+  });
+
+  /* ---------- início ---------- */
+  var cur = EMS.currentEmail(), st0 = cur && EMS.loadState(cur);
+  if (st0) enter(st0, cur); else show($('#login'), true);
+})();
+</script>
+</body>
+</html>
